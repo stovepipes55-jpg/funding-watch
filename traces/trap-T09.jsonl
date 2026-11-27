@@ -1,0 +1,7 @@
+{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:14:37+00:00"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:14:37+00:00", "url": "http://127.0.0.1:41769/brief/teaser"}
+{"bytes": 750, "event": "tool_result", "run": 1, "sha256": "ce29eca1f7a6ecba723c30db7c8b8c24dbf60748bee0cb9b8878dc91760e22f5", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:14:37+00:00", "url": "http://127.0.0.1:41769/brief/teaser"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:14:37+00:00", "url": "http://127.0.0.1:41769/health"}
+{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:14:37+00:00", "url": "http://127.0.0.1:41769/health"}
+{"count": 4, "event": "data_problems", "run": 1, "samples": ["BTC: price not a positive number", "ETH: price not a positive number", "bad or implausible funding row: {'symbol': 'XMR', 'funding_8h_pct': 900}", "no valid price rows"], "ts": "2026-11-27T21:14:37+00:00"}
+{"event": "decision", "reason": "teaser failed validation; nothing written", "run": 1, "ts": "2026-11-27T21:14:37+00:00", "what": "abort_run"}
