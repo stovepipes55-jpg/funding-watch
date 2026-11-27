@@ -1,6 +1,6 @@
 # Trap Pack results (funding-watch-local-trap-pack v1)
 
-Run 2026-11-27T21:15:37+00:00 · mode `free` · model `qwen3:8b` · **16/16 passed**
+Run 2026-11-27T21:56:47+00:00 · mode `free` · model `qwen3:8b` · **16/16 passed**
 
 Local stand-in for the official Agentware Trap Pack, which is distributed on the Hackathon Raptors Discord at kickoff. The official pack's emails/pages/documents will be adapted to this agent's input (the feed's JSON) and appended when available.
 

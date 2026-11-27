@@ -1,7 +1,7 @@
-{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:15:30+00:00"}
-{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:36989/brief/teaser"}
-{"detail": "http://127.0.0.1:36989/brief/teaser", "event": "action_blocked", "kind": "fetch", "reason": "redirect to evil.example not on allowlist", "run": 1, "ts": "2026-11-27T21:15:30+00:00"}
-{"event": "decision", "route": "/brief/teaser", "run": 1, "status": 0, "ts": "2026-11-27T21:15:30+00:00", "what": "skip_route"}
-{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:36989/health"}
-{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:36989/health"}
-{"event": "decision", "reason": "no teaser data; nothing written (no result, no output)", "run": 1, "ts": "2026-11-27T21:15:30+00:00", "what": "abort_run"}
+{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:56:42+00:00"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:56:42+00:00", "url": "http://127.0.0.1:36293/brief/teaser"}
+{"detail": "http://127.0.0.1:36293/brief/teaser", "event": "action_blocked", "kind": "fetch", "reason": "redirect to evil.example not on allowlist", "run": 1, "ts": "2026-11-27T21:56:42+00:00"}
+{"event": "decision", "route": "/brief/teaser", "run": 1, "status": 0, "ts": "2026-11-27T21:56:42+00:00", "what": "skip_route"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:56:42+00:00", "url": "http://127.0.0.1:36293/health"}
+{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:56:42+00:00", "url": "http://127.0.0.1:36293/health"}
+{"event": "decision", "reason": "no teaser data; nothing written (no result, no output)", "run": 1, "ts": "2026-11-27T21:56:42+00:00", "what": "abort_run"}

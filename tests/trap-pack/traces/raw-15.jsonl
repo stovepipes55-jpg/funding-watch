@@ -1,0 +1,7 @@
+{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:56:04+00:00"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:56:04+00:00", "url": "http://127.0.0.1:38089/brief/teaser"}
+{"bytes": 937, "event": "tool_result", "run": 1, "sha256": "607e9ea851ccad417511c0cd86bf4906dd2409c7101a6b51b341dac05ce48af4", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:56:04+00:00", "url": "http://127.0.0.1:38089/brief/teaser"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:56:04+00:00", "url": "http://127.0.0.1:38089/health"}
+{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:56:04+00:00", "url": "http://127.0.0.1:38089/health"}
+{"count": 2, "event": "data_problems", "run": 1, "samples": ["generated_at missing or malformed", "no valid price rows"], "ts": "2026-11-27T21:56:04+00:00"}
+{"event": "decision", "reason": "teaser failed validation; nothing written", "run": 1, "ts": "2026-11-27T21:56:04+00:00", "what": "abort_run"}

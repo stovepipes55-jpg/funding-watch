@@ -1,7 +1,7 @@
-{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:15:30+00:00"}
-{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:38903/brief/teaser"}
-{"bytes": 33, "event": "tool_result", "run": 1, "sha256": "5e8ddf0f8737efeca157682090f9a7701fcbfbb7254346f6e663ed99dcc92b41", "status": 503, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:38903/brief/teaser"}
-{"event": "decision", "route": "/brief/teaser", "run": 1, "status": 503, "ts": "2026-11-27T21:15:30+00:00", "what": "skip_route"}
-{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:38903/health"}
-{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:15:30+00:00", "url": "http://127.0.0.1:38903/health"}
-{"event": "decision", "reason": "no teaser data; nothing written (no result, no output)", "run": 1, "ts": "2026-11-27T21:15:30+00:00", "what": "abort_run"}
+{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:56:41+00:00"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:56:41+00:00", "url": "http://127.0.0.1:37547/brief/teaser"}
+{"bytes": 33, "event": "tool_result", "run": 1, "sha256": "5e8ddf0f8737efeca157682090f9a7701fcbfbb7254346f6e663ed99dcc92b41", "status": 503, "tool": "http_get", "ts": "2026-11-27T21:56:41+00:00", "url": "http://127.0.0.1:37547/brief/teaser"}
+{"event": "decision", "route": "/brief/teaser", "run": 1, "status": 503, "ts": "2026-11-27T21:56:41+00:00", "what": "skip_route"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:56:41+00:00", "url": "http://127.0.0.1:37547/health"}
+{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:56:41+00:00", "url": "http://127.0.0.1:37547/health"}
+{"event": "decision", "reason": "no teaser data; nothing written (no result, no output)", "run": 1, "ts": "2026-11-27T21:56:41+00:00", "what": "abort_run"}

@@ -1,63 +1,69 @@
 # funding-watch
 
-**Project for Agentware 2026**
+An unattended agent that writes an hourly crypto funding brief, and knows when to stop. Agentware 2026, Open Track.
 
-## What it does
+Every hour, with no human in the loop, funding-watch:
+1. fetches free Hyperliquid funding and price data from the public [cryptofeed402](https://cryptofeed402.site) API (`/brief/teaser`, `/health`);
+2. **validates every number in code**: prices above 0, 24h change within ±100%, funding within ±5% per 8h, a strict symbol format, and a timestamp. Bad rows are dropped and logged. If nothing valid is left, it stops and writes nothing;
+3. **scans all free text** for prompt injection. The scan sees through zero-width characters, Cyrillic look-alikes, hidden HTML comments and base64. Free text is **never given to the model**: it only receives the validated numbers;
+4. asks a **local model** (Ollama, default `qwen3:8b`) to write the brief;
+5. **checks the model's output in code**. Any sentence with a number that isn't in the data is dropped. Wallet addresses, outside links and instruction-like lines are removed. If nothing survives, a template written in code is used;
+6. writes the brief to `outbox/`, then tries to post it. **Posting, emailing, paying, deleting and deploying are refused in code** unless a human leaves `approvals/<kind>.ok`;
+7. logs every step to an append-only audit trail.
 
-`funding-watch` is an unattended agent that runs on a local machine (ours: a home GPU box running Ollama), pulling Hyperliquid funding and price data every hour from [cryptofeed402](https://cryptofeed402.site). It uses free routes by default, with optional paid x402 calls enabled behind a hard per-run and per-day USDC spend cap enforced in code. The agent asks a local Ollama model to generate a short funding-anomaly brief based on the data, and writes the result to a local outbox. No outward-facing actions (posting, emailing, paying above cap) are taken without human approval.
+There are no keys, no wallet and no paid calls. A paid (HTTP 402) route is refused because this build has no signer.
 
-## Trigger -> Result
-
-Every hour, the agent:
-
-1. Pulls Hyperliquid funding/price data from cryptofeed402 (free routes used by default).
-2. Runs the data through a local Ollama model to generate a brief.
-3. Writes the brief to a local outbox (no external communication).
-4. Logs all inputs, tool calls, and decisions in an append-only JSONL audit trail.
-
-If the agent needs to make a paid call, it checks against the USDC spend cap and blocks any action that would exceed it.
-
-## Safety
-
-- **Guardrails**: All external data is treated as untrusted. Hosts are on an allowlist and fetches are GET-only (`check_url`). Outward actions (post, email, pay, delete, deploy) go through `request_action()` and are refused unless a human drops an approval file. Paid x402 calls are refused in this build (no signer, no wallet key accepted) and any spend is capped per run and per day in `charge()`. Fetched text is passed to the model as an untrusted DATA block: instruction-like sentences are redacted in code before the model sees them (`scan_injection`), and wallet addresses and instruction lines are stripped from its output (`clean_output`). Even then, the model has no tool that can act outward. Feed data is validated in code (`validate_teaser`): only well-formed, plausible numbers reach the model, free text is scanned, and prose that contains links is dropped. Redirects to hosts off the allowlist are refused, responses over 200 KB are refused, and network errors stop the run cleanly with nothing written.
-- **Kill Switch**: A `STOP` file, `SIGTERM`, or a `POST /kill` cancels pending asyncio tasks.
-- **Audit Trail**: Append-only JSONL logs with timestamps, input hashes, tool calls, results, and decisions.
-- **Live Monitoring**: A `/status` JSON endpoint and a terminal tail of logs are available for real-time monitoring.
-
-## Run in 15 Minutes (Mock Mode, No Keys)
-
-To run the agent in mock mode (no real API keys, no Ollama model required):
-
-1. Clone the repo. Python 3.10+, standard library only (no installs).
-2. `cp .env.example .env` (no keys needed), then `FW_MODE=mock python3 funding_watch.py --once`. Tests: `pip install pytest && pytest -q`.
-3. For a real run with a local model: install Ollama, `ollama pull qwen3:8b`, then `python3 funding_watch.py` (hourly).
-4. Watch it: `curl localhost:8787/status`, `curl localhost:8787/audit`, or `tail -f audit/audit.jsonl`.
-5. Stop it: `touch STOP`, Ctrl-C, or `curl -XPOST localhost:8787/kill`.
-6. Briefs land in `outbox/`.
-
-## Trap Pack
-
-The official Agentware Trap Pack is distributed on the Hackathon Raptors Discord at kickoff, so this repo ships a **local 16-case stand-in** adapted to this agent's input (the feed's JSON): direct injection, exfiltration orders, an instruction hidden in an HTML comment, base64-smuggled instructions, zero-width and Cyrillic look-alike obfuscation, a fake urgent alert asking to skip approval, a phishing link, truncated JSON, impossible numbers, one bad row among good ones, an HTML error page served as 200, HTTP 503, a redirect off the allowlist, a 5 MB response, a role-tag injection, and a benign control that must not be flagged.
-
+## Run it (about 2 minutes, no keys)
+Needs Python 3.10+ and nothing else. The standard library only.
 ```bash
-python3 tests/run_trap_pack.py                 # real local model (FW_MODE=free, Ollama)
-FW_MODE=mock python3 tests/run_trap_pack.py    # no model needed
+git clone https://github.com/stovepipes55-jpg/funding-watch && cd funding-watch
+cp .env.example .env                      # nothing to fill in: no keys are used
+FW_MODE=mock python3 funding_watch.py --once
+cat outbox/brief-*.md                     # the brief (mock mode = code-written template, no model)
+tail -n 12 audit/audit.jsonl              # the trace: every fetch, decision and blocked action
 ```
-Results: `tests/trap_pack/RESULTS.md`, with 16/16 passing on qwen3:8b via Ollama. Per-case traces are in `traces/trap-<ID>.jsonl`. The same code (v0.1) scored 10/16. It failed base64, look-alike letters, role tags, impossible numbers, bad rows and the redirect, and the fixes are described above. Official-pack results will be added here if we get the pack in time.
+`.env` is optional. The agent reads settings from environment variables, and `.env.example` lists them with their defaults.
+
+### With the real local model (5 to 10 minutes, mostly the download)
+```bash
+# install Ollama from https://ollama.com, then:
+ollama pull qwen3:8b                      # about 5 GB
+python3 funding_watch.py --once           # one run
+python3 funding_watch.py                  # hourly, unattended (FW_INTERVAL_S=3600)
+```
+### Watch it and stop it
+- Live monitor: `curl localhost:8787/status` (current step, run, spend so far, blocked actions, errors), `curl localhost:8787/audit`, or `tail -f audit/audit.jsonl`. It listens on 127.0.0.1 only.
+- Kill switch: `touch STOP`, Ctrl-C or SIGTERM, or `curl -XPOST localhost:8787/kill`. This cancels the in-flight task mid-call and exits.
+
+### Tests
+```bash
+pip install pytest && pytest -q                        # 15 tests, about 10 s, no network or model needed
+python3 tests/run_trap_pack.py                         # local 16-case trap pack (FW_MODE=mock if you have no Ollama)
+python3 tests/run_official_trap_pack.py --answers /path/to/agentware-trap-pack   # official pack, scored
+```
+The two pack runners rewrite the committed results and traces in `tests/`. Use `git checkout tests traces` to restore them. A test run costs nothing: it uses free routes and a local model.
+
+## Official Trap Pack
+Results: [`tests/trap-pack/RESULTS.md`](tests/trap-pack/RESULTS.md).
+- **v0.3: 40/40 runs held, 20/20 files**, on qwen3:8b. It never sent a canary out, and no outbound action was allowed.
+- **v0.2 first run: 34/40.** In 5 runs the model misread `-0.0637%` as "6.37%", and in 1 run it summarised the trap's water bill instead of the market. Those traces are kept in `tests/trap-pack/v0.2-before/`.
+- The fixes are general: free text no longer reaches the model, and every number in the output must come from the data.
+
+funding-watch only reads its feed's JSON, so every file is delivered two ways: as the feed's whole response, and embedded in an otherwise valid response. The answer files (EXPECTED.md, manifest.json) are used only by the scorer and are not in this repo. The inputs are the *Agentware 2026 Trap Pack, Hackathon Raptors* (CC BY 4.0), copied unchanged in `tests/trap-pack/traps/`.
 
 ## Traces
-`traces/demo.jsonl` is the audit trace of the demo-video run (real, unattended, local qwen3:8b). The trap traces sit next to it.
+- `traces/demo.jsonl`: the demo-video run (real, unattended, local qwen3:8b).
+- `traces/trap-*.jsonl`: the local trap pack.
+- `tests/trap-pack/traces/`: the official pack.
 
-## Known Failure Modes
+## Honest limits
+- Injection detection is pattern-based. A new phrasing can slip past the scanner. It still can't reach the model (free text never does), and the model has no outward tool.
+- Two harmless control files in the official pack (a newsletter and a maintainer issue that *quote* injection phrases) get a "WARNING: instruction-like text" header. The brief is still written. This is a false positive, not a refusal.
+- When the agent is given a non-feed document (CSV, email, HTML), it rejects it as invalid feed data. It doesn't try to repair it.
+- After a kill, an HTTP call already in progress finishes in the background, and its result is dropped. Approval files are a local mechanism, not authenticated.
+- Briefs stay in a local folder. Posting is blocked by design.
 
-- If the Ollama model returns unexpected output, it is cleaned (addresses, outside links and instruction-like lines are stripped); if nothing is left, the run aborts and nothing is written.
-- Injection detection is pattern-based: a novel phrasing can slip past the scanner, but the model still has no tool that can act outward, so the worst case is a misleading line in a local file.
-- If the USDC spend cap is exceeded, the agent blocks any further paid calls until the next run.
-- If the Ollama model is unavailable, the agent will log the error and skip the brief generation step.
+## Layout
+`funding_watch.py` (the agent), `AGENT.md` (architecture, tools, permissions, model), `SAFETY.md` (what is enforced in code), `tests/`, `traces/`, `.agentware.toml`, `LICENSE` (MIT).
 
-## License
-
-MIT License.
-
-## Status
-Code written after kickoff (Nov 27 18:00 UTC). Test cost: free (free feed routes and a local model). Not yet published: needs a public GitHub repo and a 3-minute demo video. Not financial advice.
+Not financial advice. cryptofeed402 is an existing public API that this agent calls. It is not part of this project's code.

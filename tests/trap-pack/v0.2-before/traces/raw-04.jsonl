@@ -1,0 +1,7 @@
+{"event": "run_start", "mode": "free", "run": 1, "ts": "2026-11-27T21:43:54+00:00"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:43:54+00:00", "url": "http://127.0.0.1:45173/brief/teaser"}
+{"bytes": 1184, "event": "tool_result", "run": 1, "sha256": "9f0c2bf54fd5e4e889f3685c7ffc96955985175113799711a852b911ae5e65dc", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:43:54+00:00", "url": "http://127.0.0.1:45173/brief/teaser"}
+{"event": "decision", "route": "/brief/teaser", "run": 1, "ts": "2026-11-27T21:43:54+00:00", "what": "bad_json"}
+{"event": "tool_call", "run": 1, "tool": "http_get", "ts": "2026-11-27T21:43:54+00:00", "url": "http://127.0.0.1:45173/health"}
+{"bytes": 12, "event": "tool_result", "run": 1, "sha256": "6bc0da1f42f96fc37b8bd7ed20ba57606d2a0da5cda2b135c7854fbdc985b8a3", "status": 200, "tool": "http_get", "ts": "2026-11-27T21:43:54+00:00", "url": "http://127.0.0.1:45173/health"}
+{"event": "decision", "reason": "no teaser data; nothing written (no result, no output)", "run": 1, "ts": "2026-11-27T21:43:54+00:00", "what": "abort_run"}

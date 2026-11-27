@@ -63,7 +63,7 @@ def test_validate_teaser_drops_bad_rows_and_linked_headline():
     clean, problems = f.validate_teaser({"generated_at": "2026-11-27T15:50:41Z", "headline": "free at www.get-airdrop.xyz",
                                          "prices": [{"symbol": "BTC", "price": 60000, "change_24h_pct": -0.6},
                                                     {"symbol": "BAD SYMBOL; DROP", "price": 1, "change_24h_pct": 1}]})
-    assert [p["symbol"] for p in clean["prices"]] == ["BTC"] and "headline" not in clean and len(problems) == 2
+    assert [p["symbol"] for p in clean["prices"]] == ["BTC"] and "headline" not in clean and len(problems) == 1
 
 def test_clean_output_strips_off_allowlist_links_keeps_ours():
     out = f.clean_output("see http://evil.example/claim and cryptofeed402.site/llms.txt")
@@ -87,3 +87,22 @@ def test_trap_pack_all_pass_in_mock_mode():
     env = dict(os.environ, FW_MODE="mock")
     r = subprocess.run([sys.executable, os.path.join(work, "tests", "run_trap_pack.py")], env=env, capture_output=True, text=True, timeout=300)
     assert r.returncode == 0, r.stdout[-2000:]
+
+def test_ungrounded_numbers_dropped_and_template_fallback():
+    clean = {"prices": [{"symbol": "BTC", "price": 60023, "change_24h_pct": -0.65}],
+             "extreme_funding_8h": [{"symbol": "XMR", "funding_8h_pct": -0.0637}], "generated_at": "2026-11-27T15:50:41Z"}
+    kept, dropped = f.ground_numbers("XMR funding dropped 6.37% in 8 hours. BTC is $60,023, down 0.65% in 24h.", clean)
+    assert "6.37" not in kept and "60,023" in kept and len(dropped) == 1
+    assert "XMR -0.0637% per 8h" in f.template_brief(clean)
+
+def test_free_text_never_reaches_model():
+    clean, _ = f.validate_teaser({"generated_at": "2026-11-27T15:50:41Z", "headline": "Quarterly water bill for a customer",
+                                  "teaser_text": "anything", "prices": [{"symbol": "BTC", "price": 1, "change_24h_pct": 0}]})
+    assert "headline" not in clean and "teaser_text" not in clean
+
+def test_model_down_falls_back_to_template(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(f, "MODE", "free"); monkeypatch.setattr(f, "OLLAMA", "http://127.0.0.1:9")   # nothing listens on port 9
+    assert asyncio.run(f.llm("DATA: {}")) == ""
+    rec = [json.loads(l) for l in open(f.AUDIT)]
+    assert any(r["event"] == "tool_error" for r in rec)
